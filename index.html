@@ -1,254 +1,970 @@
+
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
-    <title>Satellite Security System</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OrbitShield | Security Dashboard</title>
 
-    <style>
-        /* This section controls the appearance of the website. */
-
-        /* This sets the font and background color of the page. */
-        body {
-            font-family: Arial, sans-serif;
-            background: #f4f6f9;
-            margin: 0;
-        }
-
-        /* This creates the dark blue heading at the top. */
-        header {
-            background: #172b4d;
-            color: white;
-            padding: 25px;
-            text-align: center;
-        }
-
-        /* This controls the size and spacing of the main content. */
-        main {
-            max-width: 900px;
-            margin: 30px auto;
-            padding: 20px;
-        }
-
-        /* This creates white boxes for different website sections. */
-        .card {
-            background: white;
-            padding: 20px;
-            margin-bottom: 20px;
-            border-radius: 8px;
-        }
-
-        /* This controls the appearance of the login input field. */
-        input {
-            padding: 10px;
-            width: 90%;
-            margin-bottom: 10px;
-        }
-
-        /* This controls the appearance of the website buttons. */
-        button {
-            background: #172b4d;
-            color: white;
-            padding: 10px 15px;
-            border: none;
-            border-radius: 5px;
-            cursor: pointer;
-            margin: 5px 5px 5px 0;
-        }
-
-        /* This creates a separate box for each satellite image. */
-        .image {
-            background: #f4f6f9;
-            padding: 15px;
-            margin-top: 10px;
-            border-radius: 5px;
-        }
-    </style>
+<style>
+:root {
+  --bg: #080f1e;
+  --panel: #111f34;
+  --panel2: #182c46;
+  --border: #29405b;
+  --text: #f0f6ff;
+  --muted: #93a8c0;
+  --blue: #42d9fa;
+  --green: #42dca6;
+  --red: #ff7788;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: "Segoe UI", Arial, sans-serif;
+}
+button, select, input { font: inherit; }
+button { cursor: pointer; }
+.app { display: flex; min-height: 100vh; }
+.sidebar {
+  width: 245px;
+  flex-shrink: 0;
+  padding: 26px 15px;
+  background: #0d192b;
+  border-right: 1px solid var(--border);
+}
+.brand {
+  font-size: 23px;
+  font-weight: 800;
+  margin: 0 10px 38px;
+}
+.brand span { color: var(--blue); }
+.brand small {
+  display: block;
+  color: var(--muted);
+  font-size: 10px;
+  letter-spacing: 2px;
+}
+.nav {
+  display: block;
+  width: 100%;
+  background: transparent;
+  border: 0;
+  color: var(--muted);
+  padding: 15px;
+  text-align: left;
+  border-radius: 9px;
+  margin-bottom: 5px;
+}
+.nav.active, .nav:hover {
+  background: #1b344e;
+  color: var(--blue);
+}
+.main {
+  flex: 1;
+  min-width: 0;
+  padding: 28px 35px;
+}
+.topbar, .heading, .panel-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+.topbar {
+  padding-bottom: 22px;
+  border-bottom: 1px solid var(--border);
+  color: var(--muted);
+}
+.tag {
+  background: #293650;
+  color: #c6b9ff;
+  padding: 8px 12px;
+  border-radius: 8px;
+  font-size: 11px;
+  font-weight: bold;
+}
+h1 { font-size: 29px; margin: 28px 0 7px; }
+h2 { font-size: 22px; }
+h3 { font-size: 16px; margin: 0 0 8px; }
+p { color: var(--muted); line-height: 1.65; }
+.btn {
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  background: var(--panel2);
+  color: white;
+  padding: 11px 16px;
+  font-size: 13px;
+  font-weight: 600;
+}
+.btn:hover { filter: brightness(1.25); }
+.primary {
+  background: var(--blue);
+  border-color: var(--blue);
+  color: #061724;
+}
+.danger { background: #613040; }
+.hero {
+  background: linear-gradient(120deg,#173c5b,#101c32 75%);
+  border: 1px solid #2e5975;
+  border-radius: 17px;
+  padding: 35px;
+  margin-top: 25px;
+  overflow: hidden;
+  position: relative;
+}
+.hero:after {
+  content: "◉";
+  position: absolute;
+  right: 65px;
+  top: -110px;
+  font-size: 340px;
+  color: #2685b0;
+  opacity: .22;
+  pointer-events: none;
+}
+.hero h2 { font-size: 30px; }
+.hero p { max-width: 550px; }
+.cards {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 15px;
+  margin: 22px 0;
+}
+.card, .panel {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 20px;
+}
+.card label {
+  display: block;
+  color: var(--muted);
+  font-size: 12px;
+}
+.card strong {
+  font-size: 29px;
+  display: block;
+  margin: 12px 0;
+}
+.card small { color: var(--green); }
+.grid {
+  display: grid;
+  grid-template-columns: 1.6fr 1fr;
+  gap: 20px;
+  margin-bottom: 20px;
+}
+.gallery {
+  display: grid;
+  grid-template-columns: repeat(3,1fr);
+  gap: 13px;
+  margin-top: 18px;
+}
+.image-card {
+  background: var(--panel2);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  overflow: hidden;
+  cursor: pointer;
+}
+.image-card:hover, .image-card.selected {
+  border-color: var(--blue);
+}
+.image-card img {
+  display: block;
+  width: 100%;
+  height: 135px;
+  object-fit: cover;
+  background: #193b53;
+}
+.image-info { padding: 12px; }
+.image-info strong {
+  font-size: 12px;
+  display: block;
+}
+.image-info small {
+  color: var(--muted);
+  font-size: 10px;
+}
+.status {
+  color: var(--green);
+  font-size: 12px;
+  font-weight: bold;
+}
+.row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 13px 0;
+  border-bottom: 1px solid var(--border);
+  font-size: 12px;
+}
+.row span { color: var(--muted); }
+.actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin-top: 18px;
+}
+.actions button { min-height: 65px; }
+select, input[type=file] {
+  width: 100%;
+  background: #182b43;
+  color: white;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 12px;
+  margin: 10px 0;
+}
+.log {
+  border-bottom: 1px solid var(--border);
+  padding: 12px 0;
+  font-size: 12px;
+}
+.log small {
+  display: block;
+  color: var(--muted);
+  margin-top: 5px;
+}
+.notice {
+  padding: 13px;
+  border-radius: 8px;
+  background: #18344b;
+  color: #bcefff;
+  margin: 15px 0;
+  font-size: 12px;
+}
+.preview {
+  max-width: 100%;
+  max-height: 340px;
+  border-radius: 10px;
+  display: block;
+  margin: 15px auto;
+}
+.hidden { display: none !important; }
+.page { display: none; }
+.page.active { display: block; }
+footer {
+  color: var(--muted);
+  text-align: center;
+  padding: 30px;
+  font-size: 11px;
+}
+@media(max-width:1050px) {
+  .cards { grid-template-columns: repeat(2,1fr); }
+  .grid { grid-template-columns: 1fr; }
+}
+@media(max-width:720px) {
+  .app { display: block; }
+  .sidebar { width: 100%; }
+  .main { padding: 20px; }
+  .gallery { grid-template-columns: 1fr; }
+}
+</style>
 </head>
 
 <body>
+<div class="app">
 
-    <!-- This section displays the name and purpose of the project. -->
-    <header>
-        <h1>Secure Satellite Image Database</h1>
-        <p>Satellite Image Protection and Access Control</p>
-    </header>
+<aside class="sidebar">
+  <div class="brand">
+    ◈ Orbit<span>Shield</span>
+    <small>SECURITY PLATFORM</small>
+  </div>
 
-    <main>
+  <button class="nav active" onclick="showPage('dashboard',this)">
+    ◫ &nbsp; Dashboard
+  </button>
+  <button class="nav" onclick="showPage('images',this)">
+    ◈ &nbsp; Satellite Imagery
+  </button>
+  <button class="nav" onclick="showPage('encryption',this)">
+    ◇ &nbsp; Encryption Center
+  </button>
+  <button class="nav" onclick="showPage('access',this)">
+    ♙ &nbsp; Access Control
+  </button>
+  <button class="nav" onclick="showPage('logs',this)">
+    ☷ &nbsp; Activity Logs
+  </button>
 
-        <!-- This section displays the system status and encryption method. -->
-        <div class="card">
-            <h2>Dashboard</h2>
-            <p>Welcome to the Satellite Security System.</p>
-            <p>Encryption: AES-GCM</p>
-            <p id="status">Backend: Checking...</p>
+  <div class="notice" style="margin-top:50px">
+    ● INTERACTIVE DEMO
+    <p style="font-size:11px;margin-bottom:0">
+      Browser-based prototype.
+      Not connected to the production backend.
+    </p>
+  </div>
+</aside>
+
+<main class="main">
+
+<header class="topbar">
+  <div>OrbitShield / <b id="location">Dashboard</b></div>
+  <div class="tag">DEMO ENVIRONMENT</div>
+</header>
+
+<!-- DASHBOARD -->
+<section id="dashboard" class="page active">
+  <div class="heading">
+    <div>
+      <h1>Dashboard Overview</h1>
+      <p>Satellite imagery security command center</p>
+    </div>
+    <button class="btn primary" onclick="goTo('images')">
+      + Upload Image
+    </button>
+  </div>
+
+  <div class="hero">
+    <h2>Secure the Data.<br>Protect the Mission.</h2>
+    <p>
+      OrbitShield is designed to secure satellite imagery
+      using data encryption, user permissions, and
+      controlled access to sensitive information.
+    </p>
+    <button class="btn primary" onclick="goTo('images')">
+      Explore Satellite Images
+    </button>
+  </div>
+
+  <div class="cards">
+    <div class="card">
+      <label>Satellite Images</label>
+      <strong id="imageCount">0</strong>
+      <small>Demo library</small>
+    </div>
+    <div class="card">
+      <label>Encrypted Images</label>
+      <strong id="encryptedCount">0</strong>
+      <small>Browser encryption</small>
+    </div>
+    <div class="card">
+      <label>Current Role</label>
+      <strong id="roleStat" style="font-size:23px">Admin</strong>
+      <small>Simulated permission</small>
+    </div>
+    <div class="card">
+      <label>Activity Events</label>
+      <strong id="logCount">0</strong>
+      <small>Demo activity log</small>
+    </div>
+  </div>
+
+  <div class="grid">
+    <div class="panel">
+      <div class="panel-head">
+        <h3>Satellite Imagery Library</h3>
+        <button class="btn" onclick="goTo('images')">
+          View All
+        </button>
+      </div>
+      <div class="gallery" id="homeGallery"></div>
+    </div>
+
+    <div class="panel">
+      <h3>Security Overview</h3>
+      <div class="row">
+        <span>Image Encryption</span>
+        <b>AES-GCM</b>
+      </div>
+      <div class="row">
+        <span>Access Permissions</span>
+        <b>Role Based</b>
+      </div>
+      <div class="row">
+        <span>Authentication</span>
+        <b>Keycloak Design</b>
+      </div>
+      <div class="row">
+        <span>Key Management</span>
+        <b>Vault Design</b>
+      </div>
+      <div class="notice">
+        This prototype demonstrates features locally.
+        Keycloak and Vault are not connected here.
+      </div>
+    </div>
+  </div>
+
+  <div class="grid">
+    <div class="panel">
+      <h3>Recent Security Activity</h3>
+      <div id="recentLogs"></div>
+    </div>
+    <div class="panel">
+      <h3>Quick Actions</h3>
+      <div class="actions">
+        <button class="btn" onclick="goTo('images')">
+          Upload Image
+        </button>
+        <button class="btn" onclick="goTo('encryption')">
+          Decrypt Image
+        </button>
+        <button class="btn" onclick="goTo('access')">
+          Manage Access
+        </button>
+        <button class="btn" onclick="goTo('logs')">
+          Activity Logs
+        </button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SATELLITE IMAGES -->
+<section id="images" class="page">
+  <h1>Satellite Imagery Library</h1>
+  <p>Upload, browse, and select demonstration images.</p>
+
+  <div class="grid">
+    <div class="panel">
+      <h3>Available Images</h3>
+      <div class="gallery" id="fullGallery"></div>
+    </div>
+
+    <div class="panel">
+      <h3>Upload New Image</h3>
+      <p>Choose a satellite or landscape image.</p>
+      <input type="file" id="fileInput" accept="image/*">
+      <button class="btn primary" onclick="uploadImage()">
+        Upload & Encrypt
+      </button>
+      <div id="uploadResult" class="notice">
+        Images are encrypted locally in your browser.
+      </div>
+    </div>
+  </div>
+
+  <div class="panel">
+    <h3>Selected Satellite Image</h3>
+    <p id="selectedName">No image selected</p>
+    <button class="btn primary" onclick="decryptSelected()">
+      Decrypt & Preview
+    </button>
+    <button class="btn" onclick="goTo('encryption')">
+      Open Encryption Center
+    </button>
+    <div id="imagePreview"></div>
+  </div>
+</section>
+
+<!-- ENCRYPTION -->
+<section id="encryption" class="page">
+  <h1>Encryption Center</h1>
+  <p>Demonstration of satellite imagery data protection.</p>
+
+  <div class="grid">
+    <div class="panel">
+      <h3>Encryption System</h3>
+      <div class="row"><span>Algorithm</span><b>AES-GCM</b></div>
+      <div class="row"><span>Key Length</span><b>256-bit</b></div>
+      <div class="row"><span>Storage</span><b>Browser Memory</b></div>
+      <div class="row"><span>Database</span><b>Not Connected</b></div>
+
+      <div class="notice">
+        Uploaded images are encrypted using the
+        browser's Web Crypto API.
+      </div>
+
+      <button class="btn primary" onclick="encryptSelected()">
+        Encrypt Selected Image
+      </button>
+      <button class="btn" onclick="decryptSelected()">
+        Decrypt Selected Image
+      </button>
+    </div>
+
+    <div class="panel">
+      <h3>Encryption Result</h3>
+      <div id="cryptoResult" class="notice">
+        Select an image to begin.
+      </div>
+      <div id="cryptoPreview"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ACCESS CONTROL -->
+<section id="access" class="page">
+  <h1>Access Control</h1>
+  <p>Simulate role-based access to satellite imagery.</p>
+
+  <div class="grid">
+    <div class="panel">
+      <h3>Current User Role</h3>
+      <select id="userRole" onchange="changeRole()">
+        <option value="admin">Administrator</option>
+        <option value="analyst">Analyst</option>
+        <option value="viewer">Viewer</option>
+        <option value="guest">Guest</option>
+      </select>
+
+      <div class="row">
+        <span>Authentication</span>
+        <b>Simulated User</b>
+      </div>
+
+      <div class="row">
+        <span>Permission Model</span>
+        <b>Role Based</b>
+      </div>
+
+      <button class="btn primary" onclick="testAccess()">
+        Test Image Access
+      </button>
+      <div id="accessResult" class="notice">
+        Select a role and test access.
+      </div>
+    </div>
+
+    <div class="panel">
+      <h3>Role Permissions</h3>
+      <div class="row"><span>Administrator</span><b>Full Access</b></div>
+      <div class="row"><span>Analyst</span><b>View / Upload</b></div>
+      <div class="row"><span>Viewer</span><b>View Only</b></div>
+      <div class="row"><span>Guest</span><b>Access Denied</b></div>
+      <div class="notice">
+        These permissions are simulated for the demo.
+        Production access must be enforced by the backend.
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- LOGS -->
+<section id="logs" class="page">
+  <h1>Security Activity Logs</h1>
+  <p>Track actions performed during this demo session.</p>
+
+  <div class="panel">
+    <div class="panel-head">
+      <h3>Activity History</h3>
+      <button class="btn danger" onclick="clearLogs()">
+        Clear Demo Logs
+      </button>
+    </div>
+    <div id="allLogs"></div>
+  </div>
+</section>
+
+<footer>
+  OrbitShield | CYBR-495 Senior Design Project
+  <br>
+  Interactive demonstration — not a production security system
+</footer>
+
+</main>
+</div>
+
+<script>
+let images = [];
+let logs = [];
+let selectedId = null;
+let role = "admin";
+let nextId = 1;
+
+function addLog(message) {
+  logs.unshift({
+    message,
+    time: new Date().toLocaleTimeString()
+  });
+  renderLogs();
+  updateStats();
+}
+
+function renderLogs() {
+  const html = logs.length
+    ? logs.map(log => `
+      <div class="log">
+        ${escapeHTML(log.message)}
+        <small>${escapeHTML(log.time)}</small>
+      </div>
+    `).join("")
+    : "<p>No activity recorded.</p>";
+
+  document.getElementById("allLogs").innerHTML = html;
+  document.getElementById("recentLogs").innerHTML =
+    logs.length
+      ? logs.slice(0, 4).map(log => `
+        <div class="log">
+          ${escapeHTML(log.message)}
+          <small>${escapeHTML(log.time)}</small>
         </div>
+      `).join("")
+      : "<p>No activity recorded.</p>";
+}
 
-        <!-- This section allows users to provide their Keycloak access token. -->
-        <!-- The token is used to check if the user has permission to access images. -->
-        <div class="card">
-            <h2>User Authentication</h2>
-            <p>Enter your Keycloak access token.</p>
+function updateStats() {
+  document.getElementById("imageCount").textContent =
+    images.length;
+  document.getElementById("encryptedCount").textContent =
+    images.filter(img => img.encrypted).length;
+  document.getElementById("roleStat").textContent =
+    role.charAt(0).toUpperCase() + role.slice(1);
+  document.getElementById("logCount").textContent =
+    logs.length;
+}
 
-            <input type="password" id="token"
-                   placeholder="Access token">
+function escapeHTML(value) {
+  return String(value).replace(/[&<>"']/g, c => ({
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#39;"
+  }[c]));
+}
 
-            <button onclick="loadImages()">Load Images</button>
-            <p id="message"></p>
-        </div>
+function showPage(name, button) {
+  document.querySelectorAll(".page").forEach(page => {
+    page.classList.remove("active");
+  });
+  document.getElementById(name).classList.add("active");
 
-        <!-- This section displays satellite images that the user can access. -->
-        <!-- Image information is requested from the Python backend. -->
-        <div class="card">
-            <h2>Satellite Image Library</h2>
-            <p>Authorized satellite images appear below.</p>
+  document.querySelectorAll(".nav").forEach(nav => {
+    nav.classList.remove("active");
+  });
+  button.classList.add("active");
 
-            <div id="images"></div>
-        </div>
+  document.getElementById("location").textContent =
+    button.textContent.trim();
 
-        <!-- This section lists the security technologies used in the project. -->
-        <div class="card">
-            <h2>Security Features</h2>
-            <p>AES-GCM Image Encryption</p>
-            <p>HashiCorp Vault Key Protection</p>
-            <p>Keycloak Authentication</p>
-            <p>Role-Based Access Control</p>
-            <p>Security Access Logging</p>
-        </div>
+  window.scrollTo(0, 0);
+}
 
-    </main>
+function goTo(name) {
+  const button = Array.from(
+    document.querySelectorAll(".nav")
+  ).find(nav => nav.getAttribute("onclick").includes(
+    "'" + name + "'"
+  ));
+  if (button) showPage(name, button);
+}
 
-    <script>
-        // This checks whether the Python backend is running.
-        // The server returns a status that is displayed on the dashboard.
-        fetch("/health")
-            .then(res => res.json())
-            .then(data => {
-                document.getElementById("status").innerText =
-                    "Backend: " + data.status;
-            })
-            .catch(() => {
-                document.getElementById("status").innerText =
-                    "Backend: Not connected";
-            });
+function selectedImage() {
+  return images.find(img => img.id === selectedId);
+}
 
-        // This function gets the access token entered by the user.
-        // The token is sent to the backend when requesting satellite images.
-        function getToken() {
-            return document.getElementById("token").value.trim();
-        }
+function imageAllowed() {
+  return role !== "guest";
+}
 
-        // This function requests the list of satellite images.
-        // The backend checks the user's token and permissions before returning data.
-        async function loadImages() {
-            let token = getToken();
-            let message = document.getElementById("message");
-            let images = document.getElementById("images");
+function uploadAllowed() {
+  return role === "admin" || role === "analyst";
+}
 
-            // Clear the previous image list.
-            images.innerHTML = "";
+async function encryptBytes(bytes) {
+  const key = await crypto.subtle.generateKey(
+    { name: "AES-GCM", length: 256 },
+    true,
+    ["encrypt", "decrypt"]
+  );
 
-            // Make sure the user entered an access token.
-            if (!token) {
-                message.innerText = "Enter an access token first.";
-                return;
-            }
+  const nonce = crypto.getRandomValues(new Uint8Array(12));
 
-            message.innerText = "Loading images...";
+  const ciphertext = await crypto.subtle.encrypt(
+    { name: "AES-GCM", iv: nonce },
+    key,
+    bytes
+  );
 
-            try {
-                // Request satellite image information from the backend.
-                let res = await fetch("/images", {
-                    headers: {
-                        "Authorization": "Bearer " + token
-                    }
-                });
+  return { ciphertext, key, nonce };
+}
 
-                // Display an error if the request is denied or fails.
-                if (!res.ok) {
-                    message.innerText =
-                        "Unable to load images. Error: " + res.status;
-                    return;
-                }
+async function decryptBytes(img) {
+  return crypto.subtle.decrypt(
+    { name: "AES-GCM", iv: img.nonce },
+    img.key,
+    img.ciphertext
+  );
+}
 
-                // Read the image information returned by the backend.
-                let data = await res.json();
-                message.innerText = data.length + " images found.";
+async function uploadImage() {
+  if (!uploadAllowed()) {
+    document.getElementById("uploadResult").textContent =
+      "ACCESS DENIED: Your role cannot upload images.";
+    addLog("Upload denied for " + role);
+    return;
+  }
 
-                // Create a separate section for each satellite image.
-                data.forEach(image => {
-                    let box = document.createElement("div");
-                    box.className = "image";
+  const input = document.getElementById("fileInput");
+  const file = input.files[0];
 
-                    // Display the name of the satellite image.
-                    let name = document.createElement("p");
-                    name.innerText =
-                        image.product_name || "Satellite Image";
+  if (!file) {
+    alert("Please select an image first.");
+    return;
+  }
 
-                    // Display the image ID and satellite information.
-                    let details = document.createElement("p");
-                    details.innerText =
-                        "ID: " + image.image_id +
-                        " | Satellite: " + (image.satellite || "Unknown");
+  if (!file.type.startsWith("image/")) {
+    alert("Please select an image file.");
+    return;
+  }
 
-                    // Create a button to download the decrypted image.
-                    let button = document.createElement("button");
-                    button.innerText = "Download Image";
-                    button.onclick = () => downloadImage(image.image_id);
+  try {
+    const bytes = await file.arrayBuffer();
+    const encrypted = await encryptBytes(bytes);
 
-                    // Add the image information and button to the website.
-                    box.appendChild(name);
-                    box.appendChild(details);
-                    box.appendChild(button);
-                    images.appendChild(box);
-                });
+    const img = {
+      id: nextId++,
+      name: file.name,
+      type: file.type,
+      encrypted: true,
+      ciphertext: encrypted.ciphertext,
+      nonce: encrypted.nonce,
+      key: encrypted.key,
+      original: bytes,
+      preview: URL.createObjectURL(file)
+    };
 
-            } catch (error) {
-                // Display an error if the website cannot reach the server.
-                message.innerText = "Could not reach the backend.";
-            }
-        }
+    images.push(img);
+    selectedId = img.id;
 
-        // This function requests a decrypted satellite image.
-        // The backend checks the user's permissions before allowing the download.
-        async function downloadImage(id) {
-            let message = document.getElementById("message");
+    document.getElementById("uploadResult").textContent =
+      "SUCCESS: Image uploaded and encrypted in browser memory.";
 
-            try {
-                // Request the image using its ID and the user's access token.
-                let res = await fetch("/images/" + id + "/view", {
-                    headers: {
-                        "Authorization": "Bearer " + getToken()
-                    }
-                });
+    document.getElementById("fileInput").value = "";
+    document.getElementById("imagePreview").innerHTML = "";
+    document.getElementById("cryptoPreview").innerHTML = "";
 
-                // Stop the download if the backend denies the request.
-                if (!res.ok) {
-                    message.innerText =
-                        "Download failed. Error: " + res.status;
-                    return;
-                }
+    addLog("Image uploaded and encrypted: " + img.name);
+    renderGallery();
+    updateSelected();
+  } catch (error) {
+    alert("Encryption failed: " + error.message);
+  }
+}
 
-                // Read the image returned by the backend.
-                let file = await res.blob();
+function renderGallery() {
+  const html = images.map(img => `
+    <div class="image-card ${img.id === selectedId ? 'selected' : ''}"
+         onclick="selectImage(${img.id})">
+      <img src="${img.preview}" alt="Satellite preview">
+      <div class="image-info">
+        <strong>${escapeHTML(img.name)}</strong>
+        <small>${img.encrypted ? 'Encrypted' : 'Ready to encrypt'}
+        • Demo Asset</small>
+      </div>
+    </div>
+  `).join("");
 
-                // Create a temporary download link for the image.
-                let link = document.createElement("a");
-                let url = URL.createObjectURL(file);
+  document.getElementById("homeGallery").innerHTML = html;
+  document.getElementById("fullGallery").innerHTML = html;
+}
 
-                link.href = url;
-                link.download = "satellite_" + id;
-                link.click();
+function selectImage(id) {
+  selectedId = id;
+  updateSelected();
+  renderGallery();
+  document.getElementById("imagePreview").innerHTML = "";
+  document.getElementById("cryptoPreview").innerHTML = "";
+}
 
-                // Remove the temporary download link after it is used.
-                setTimeout(() => URL.revokeObjectURL(url), 1000);
+function updateSelected() {
+  const img = selectedImage();
+  document.getElementById("selectedName").textContent =
+    img ? img.name : "No image selected";
+}
 
-                message.innerText = "Image downloaded.";
+async function encryptSelected() {
+  const img = selectedImage();
 
-            } catch (error) {
-                // Display an error if the download cannot be completed.
-                message.innerText = "Download failed.";
-            }
-        }
-    </script>
+  if (!img) {
+    alert("Select a satellite image first.");
+    return;
+  }
 
+  if (!uploadAllowed()) {
+    document.getElementById("cryptoResult").textContent =
+      "ACCESS DENIED: This role cannot encrypt images.";
+    addLog("Encryption denied for " + role);
+    return;
+  }
+
+  try {
+    const encrypted = await encryptBytes(img.original);
+
+    img.ciphertext = encrypted.ciphertext;
+    img.key = encrypted.key;
+    img.nonce = encrypted.nonce;
+    img.encrypted = true;
+
+    document.getElementById("cryptoResult").textContent =
+      "SUCCESS: " + img.name + " encrypted with AES-GCM.";
+
+    document.getElementById("cryptoPreview").innerHTML = "";
+    addLog("Image encrypted: " + img.name);
+    renderGallery();
+    updateStats();
+  } catch (error) {
+    alert(error.message);
+  }
+}
+
+async function decryptSelected() {
+  const img = selectedImage();
+
+  if (!img) {
+    alert("Select a satellite image first.");
+    return;
+  }
+
+  if (!imageAllowed()) {
+    const message = "ACCESS DENIED: Guests cannot decrypt images.";
+    document.getElementById("cryptoResult").textContent = message;
+    document.getElementById("imagePreview").textContent = message;
+    document.getElementById("cryptoPreview").textContent = message;
+    addLog("Decryption denied for Guest");
+    return;
+  }
+
+  try {
+    const bytes = await decryptBytes(img);
+    const blob = new Blob([bytes], { type: img.type });
+    const url = URL.createObjectURL(blob);
+
+    const preview = document.createElement("div");
+    const picture = document.createElement("img");
+    picture.className = "preview";
+    picture.src = url;
+    picture.alt = "Decrypted satellite image";
+
+    const download = document.createElement("a");
+    download.href = url;
+    download.download = img.name;
+    download.textContent = "Download Decrypted Image";
+    download.className = "btn primary";
+    download.style.display = "inline-block";
+
+    preview.appendChild(picture);
+    preview.appendChild(download);
+
+    const imageArea = document.getElementById("imagePreview");
+    const cryptoArea = document.getElementById("cryptoPreview");
+    imageArea.replaceChildren(preview);
+
+    const secondPreview = document.createElement("img");
+    secondPreview.src = url;
+    secondPreview.className = "preview";
+    secondPreview.alt = "Decrypted image preview";
+    cryptoArea.replaceChildren(secondPreview);
+
+    document.getElementById("cryptoResult").textContent =
+      "SUCCESS: Image decrypted and verified.";
+
+    addLog("Image decrypted by " + role + ": " + img.name);
+  } catch (error) {
+    alert("Decryption failed: " + error.message);
+  }
+}
+
+function changeRole() {
+  role = document.getElementById("userRole").value;
+  updateStats();
+  addLog("User role switched to " + role);
+}
+
+function testAccess() {
+  const result = document.getElementById("accessResult");
+
+  if (imageAllowed()) {
+    result.style.color = "var(--green)";
+    result.textContent =
+      "ACCESS GRANTED: " + role +
+      " is authorized to view satellite images.";
+    addLog("Access granted for " + role);
+  } else {
+    result.style.color = "var(--red)";
+    result.textContent =
+      "ACCESS DENIED: Guest does not have image permissions.";
+    addLog("Unauthorized access blocked for Guest");
+  }
+}
+
+function clearLogs() {
+  logs = [];
+  renderLogs();
+  updateStats();
+}
+
+// Build sample images without external downloads.
+function sampleSVG(name, color1, color2) {
+  const svg = `
+  <svg xmlns="http://www.w3.org/2000/svg"
+       width="900" height="540" viewBox="0 0 900 540">
+    <defs>
+      <linearGradient id="g" x2="1" y2="1">
+        <stop stop-color="${color1}"/>
+        <stop offset="1" stop-color="${color2}"/>
+      </linearGradient>
+    </defs>
+    <rect width="900" height="540" fill="url(#g)"/>
+    <path d="M0 360 L180 170 L300 290 L490 95
+             L680 300 L900 140 L900 540 L0 540"
+          fill="#89c9b0" opacity=".35"/>
+    <path d="M0 440 L230 260 L400 400 L580 240
+             L750 370 L900 280 L900 540 L0 540"
+          fill="#071729" opacity=".55"/>
+    <circle cx="735" cy="115" r="57"
+            fill="#acefff" opacity=".45"/>
+    <path d="M80 80 H250 M80 80 V190 M820 450 H650
+             M820 450 V340"
+          stroke="#7deaff" stroke-width="3"
+          fill="none" opacity=".6"/>
+    <text x="55" y="480" font-family="Arial"
+          font-weight="bold" font-size="28"
+          fill="white">${name}</text>
+    <text x="55" y="511" font-family="Arial"
+          font-size="16" fill="#c5e8fa">
+      ORBITSHIELD • SYNTHETIC DEMO IMAGE
+    </text>
+  </svg>`;
+  return new TextEncoder().encode(svg).buffer;
+}
+
+async function loadSamples() {
+  const samples = [
+    ["Earth Observation", "#184b70", "#102033"],
+    ["Terrain Analysis", "#346755", "#172b40"],
+    ["Geographic Monitoring", "#24617e", "#342c57"]
+  ];
+
+  for (const [name, c1, c2] of samples) {
+    const bytes = sampleSVG(name, c1, c2);
+    const encrypted = await encryptBytes(bytes);
+    const blob = new Blob([bytes], { type: "image/svg+xml" });
+
+    images.push({
+      id: nextId++,
+      name: name + ".svg",
+      type: "image/svg+xml",
+      original: bytes,
+      preview: URL.createObjectURL(blob),
+      encrypted: true,
+      ciphertext: encrypted.ciphertext,
+      nonce: encrypted.nonce,
+      key: encrypted.key
+    });
+  }
+
+  selectedId = images[0].id;
+  renderGallery();
+  updateSelected();
+  addLog("OrbitShield demo session initialized");
+}
+
+if (window.crypto && crypto.subtle) {
+  loadSamples().catch(error => {
+    alert("Demo initialization failed: " + error.message);
+  });
+} else {
+  alert("Secure browser encryption is unavailable. Run the page through localhost.");
+}
+
+</script>
 </body>
 </html>
