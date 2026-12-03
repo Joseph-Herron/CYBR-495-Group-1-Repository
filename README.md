@@ -229,12 +229,18 @@ Potential extensions include:
 In Visual Studio Code, select Terminal > New Terminal.
 Run the following command:
 
+- **Test-NetConnection localhost -Port 5432**
+
+Then follow up wit this next command:
+
 - **python -m uvicorn main:app --reload --port 8001**
 
 Keep this terminal running while using the website.
 Open a second terminal in Visual Studio Code and run:
 
 - **start index.html**
+OR
+- **start http://127.0.0.1:8001**
 
 The OrbitShield website will open in your default web browser.
 To stop the backend server, press Ctrl + C in the terminal running the server.
